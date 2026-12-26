@@ -213,7 +213,7 @@ python3 -I tools/build_zip.py
 
 The first command verifies two in-memory builds. The second creates `social-video-compressor-skill.zip` in the current directory and prints its SHA-256. It refuses to overwrite an existing file. The archive contains exactly five files under `social-video-compressor/`, including one MIT notice. Keep the root and installed copies of `LICENSE` identical.
 
-The install ZIP now stores files without compression (`ZIP_STORED`). The download is larger and has a new SHA-256. The `Compare ZIP SHA-256` job requires byte-identical archives from Ubuntu, macOS and Windows.
+The install ZIP now stores files without compression (`ZIP_STORED`). The download is larger and has a new SHA-256. The `Compare ZIP SHA-256` job requires byte-identical archives from Ubuntu, macOS and Windows. Before tagging, match the candidate ZIP and `SHA256SUMS` to the `ZIP parity PASS` digest in that job.
 
 The builder fixes paths, order, timestamps and permissions. For a release, run these commands from the installed Skill Publisher 0.8.0 folder containing `scripts/publish.py`. In a clone of the Skill Publisher repository, first change to `.agents/skills/skill-publisher/`. Replace the paths and use a new output directory.
 

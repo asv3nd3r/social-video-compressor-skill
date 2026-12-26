@@ -83,9 +83,9 @@ jobs:
       - name: Measure two profiles on the same clip
         run: python -I -X utf8 bench/measure.py
       - name: Verify repeatable ZIP builds
-        run: |
-          python -IB tools/build_zip.py --check
-          python -IB tools/build_zip.py
+        run: python -IB tools/build_zip.py --check
+      - name: Write the install ZIP
+        run: python -IB tools/build_zip.py
       - name: Record the install ZIP digest
         id: zip
         shell: bash
