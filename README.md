@@ -155,7 +155,7 @@ Choose based on the footage and audio. The same presets work for Telegram, Whats
 | `action` | Gameplay, sports and camera movement | slow, CRF 24 | AAC stereo, 128 kb/s |
 | `quality` | Full HD, fine text and faces | slower, CRF 26 | Copy mono/stereo AAC-LC when available |
 
-All presets export H.264 SDR with MP4 fast start at up to 30 fps. They preserve orientation and fit within 1280×720 (720×1280 for portrait) or 1920×1080 (1080×1920) for `quality`. Smaller inputs stay small. Silent clips stay silent.
+All presets export H.264 SDR with MP4 fast start at up to 30 fps. They preserve orientation and fit within 1280×720 (720×1280 for portrait) or 1920×1080 (1080×1920) for `quality`. The presets do not upscale lower-resolution video. Silent clips stay silent.
 
 The `quality` preset trades encoding time for detail. The Python helper copies mono or stereo AAC-LC without re-encoding. For other audio it encodes AAC at 48 kHz with a 192 kb/s target, preserving mono and downmixing multichannel audio to stereo. For direct FFmpeg use, follow the [audio instructions](.agents/skills/social-video-compressor/references/presets.md#quality) before running the recipe. The JSON report identifies the audio mode as `copy`, `encode` or `silent`.
 
@@ -202,7 +202,7 @@ python3 -I tools/build_zip.py
 
 The first command verifies two in-memory builds. The second creates `social-video-compressor-skill.zip` in the current directory and prints its SHA-256. It refuses to overwrite an existing file. The archive contains exactly five files under `social-video-compressor/`, including one MIT notice. Keep the root and installed copies of `LICENSE` identical.
 
-The builder fixes paths, order, timestamps and permissions. Use the same Python and zlib versions for byte-for-byte comparisons. For a release, run these commands from a local Skill Publisher 0.7.1 folder. Replace the paths and use a new output directory.
+The builder fixes paths, order, timestamps and permissions. Use the same Python and zlib versions for byte-for-byte comparisons. For a release, run these commands from the installed Skill Publisher 0.7.1 folder containing `scripts/publish.py`. In a clone of the Skill Publisher repository, first change to `.agents/skills/skill-publisher/`. Replace the paths and use a new output directory.
 
 ```sh
 python3 -I scripts/publish.py audit "/path/to/social-video-compressor-skill" --strict --require-bilingual --repo asv3nd3r/social-video-compressor-skill
