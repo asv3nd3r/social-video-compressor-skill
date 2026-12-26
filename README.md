@@ -1,10 +1,14 @@
+**English** · [Русский](README.ru.md)
+
 # Social Video Compressor Skill for AI Agents
 
 [![Latest release](https://img.shields.io/github/v/release/asv3nd3r/social-video-compressor-skill)](https://github.com/asv3nd3r/social-video-compressor-skill/releases/latest)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Test FFmpeg presets](https://github.com/asv3nd3r/social-video-compressor-skill/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/asv3nd3r/social-video-compressor-skill/actions/workflows/test.yml)
 
-Compress videos locally with FFmpeg in **Codex, Claude Code or Antigravity** and other [Agent Skills](https://agentskills.io/) clients. Get a verified MP4 copy and a size comparison. Your original stays intact. The skill never uploads your video.
+Compress videos locally with FFmpeg in **Codex, Claude Code or Antigravity** and other [Agent Skills](https://agentskills.io/) clients. Get a verified MP4 copy and a size comparison. Your original stays intact. The skill never uploads your video. **Presets cannot guarantee a target file size.**
+
+[Install](#install) · [First request](#first-request) · [What to ask](#what-to-ask) · [Follow-up questions](#follow-up-questions) · [Results](#example-results)
 
 ## Install
 
@@ -20,7 +24,9 @@ npx skills add asv3nd3r/social-video-compressor-skill
 
 **Installer** · The `npx` command uses npm and Node.js. [Skills CLI 1.11.0](https://github.com/vercel-labs/skills/blob/v1.11.0/package.json#L160-L162) declares Node.js 22.20+. The ZIP works without Node.js or npm.
 
-Or paste this into your agent to install the skill in the current project.
+<details>
+<summary>Ask your agent to install it in this project</summary>
+
 
 ```text
 Install https://github.com/asv3nd3r/social-video-compressor-skill in this project.
@@ -30,9 +36,7 @@ Do not overwrite an existing installation. Check for FFmpeg and ffprobe.
 If Python 3.9+ is available, run python3 scripts/compress.py check from the skill folder.
 ```
 
-Then try this request with a local video.
-
-> Compress this podcast teaser for Telegram. Keep Full HD and the original AAC audio if possible. Compare the file sizes.
+</details>
 
 <details>
 <summary>Manual installation, agent directories, invocation and upgrades</summary>
@@ -51,11 +55,80 @@ For example, Codex should find `.agents/skills/social-video-compressor/SKILL.md`
 
 `~` means your home folder. On Windows, open `%USERPROFILE%` in File Explorer. Use `py -3` instead of `python3` if needed.
 
-**Upgrading from 0.1.0.** Preserve any local edits outside the skills directory. For a CLI installation, rerun the install command with the same scope. For a manual install, move the old folder elsewhere and replace it with the whole new folder, including `LICENSE` and `references/presets.md`. From the installed folder run `python3 scripts/compress.py check`. The check uses a generated clip and leaves no media behind.
+**Upgrading** · The five installed files in 0.1.2 are identical to 0.1.1. If you already have 0.1.1, you can use the new guides immediately. Preserve any local edits outside the skills directory. For a CLI installation, rerun the install command with the same scope. For a manual install, move the old folder elsewhere and replace it with the whole new folder, including `LICENSE` and `references/presets.md`. With Python available, open the installed folder and run `python3 scripts/compress.py check`. The check uses a generated clip and leaves no media behind.
 
 The table lists documented paths and invocation syntax. The automated tests exercise FFmpeg and the helper independently of each agent interface.
 
 </details>
+
+## First request
+
+Use a local test clip named `clip.mp4`, or substitute its path.
+
+```text
+Inspect clip.mp4 without converting it. Report the file size, resolution, frame rate and audio format. Could I keep the audio unchanged with the quality preset?
+```
+
+Expect a report and no new media file. For a mono or stereo AAC-LC first track, the Python helper can copy the audio in `quality` mode. A silent clip has no audio to copy.
+
+## What to ask
+
+| Goal | Prompt |
+|---|---|
+| Quick share | Compress `clip.mp4` for Telegram. Save a separate MP4 and compare both sizes in MB. |
+| Screen recording | Make a small copy of `demo.mp4` for sharing. The narration can be mono. |
+| Fine text | Keep `tutorial.mp4` in Full HD if possible. Tell me how to compare the burned-in captions at 00:12 in both files. |
+| Music | Compress `concert.mp4`. Keep stereo and tell me whether you copied or re-encoded the audio. |
+| Motion | Compress `gameplay.mp4` for Discord. Prioritize motion and report any change in frame rate. |
+| Vertical video | Prepare `portrait.mp4` for a story. Keep it vertical and check its dimensions. |
+| Size limit | Check whether `teaser.mp4` already fits in 3 MB. If it does, leave it alone. Otherwise suggest options before encoding. |
+| Multiple files | Inspect all MP4s in `clips/`. List the ones larger than 10 MB and report unreadable files separately. |
+| Extra tracks | Check `talk.mp4` for extra audio or subtitle tracks. Tell me what a preset would discard before you convert anything. |
+| Larger copy | Compare `source.mp4` and `copy.mp4`. If the copy is larger, explain why and keep both files. |
+
+## Follow-up questions
+
+These are sample conversations. The first two use the [measured teaser](#example-results). The last two illustrate decisions before encoding. Results depend on the input.
+
+### Keep the original audio
+
+> **You** · Can we keep the audio from this teaser?
+>
+> **Agent** · It has stereo AAC-LC audio, which `quality` can copy.
+>
+> **You** · Use that preset and verify the audio.
+>
+> **Agent** · The 1080p copy is 4.61 MB. The AAC packets match the source.
+
+### Meet a file limit
+
+> **You** · Does the Full HD copy fit in 3 MB?
+>
+> **Agent** · It is 4.61 MB. We could try 720p from the original and measure again.
+>
+> **You** · Try 720p from the original. Keep stereo.
+>
+> **Agent** · The new copy is 2.34 MB. It fits, with re-encoded stereo audio.
+
+### Protect subtitles
+
+> **You** · Can you make a smaller version of my recorded talk?
+>
+> **Agent** · There is a separate subtitle track. The presets would drop it. Do you need it?
+>
+> **You** · Yes. Keep it selectable. What should we check first?
+>
+> **Agent** · Let’s identify its format and check player compatibility before choosing a custom export. I’ll leave the file untouched.
+
+### Avoid unnecessary conversions
+
+> **You** · Which videos in `clips/` are still over 10 MB?
+>
+> **Agent** · Only `demo.mp4` and `concert.mp4` are over the limit.
+>
+> **You** · Which preset would you use for each? Wait for my approval.
+>
+> **Agent** · I’d use `voice` for the narrated demo if mono is fine and `stereo` for the concert. We’ll need to measure each copy to confirm it fits. No files changed.
 
 ## Example results
 
@@ -71,18 +144,6 @@ Both copies retained 25 fps. The `quality` audio matched the source byte for byt
 
 To reproduce the comparison method without the original footage, run `python3 -I -B bench/measure.py` from a clone. The [synthetic benchmark](BENCHMARKS.md) compares the same two profiles on a generated two-second input and verifies the audio and file sizes. Its numbers are specific to that input.
 
-## Example requests
-
-Ask in your own words or use the explicit invocation for your agent.
-
-> Compress my screen recording for a social media post. Use mono for speech and compare the two file sizes.
-
-> Compress this clip for Telegram. Keep stereo audio and check that the captions are readable.
-
-> Compress this gameplay clip for Discord. Keep the stereo audio and compare file sizes.
-
-> Inspect the encoding settings of this clip and report its bitrate and MB per minute without converting it.
-
 ## Choose a preset
 
 Choose based on the footage and audio. The same presets work for Telegram, WhatsApp, Discord and other apps. If the destination has a file size limit, include it in your request.
@@ -96,7 +157,7 @@ Choose based on the footage and audio. The same presets work for Telegram, Whats
 
 All presets export H.264 SDR with MP4 fast start at up to 30 fps. They preserve orientation and fit within 1280×720 (720×1280 for portrait) or 1920×1080 (1080×1920) for `quality`. Smaller inputs stay small. Silent clips stay silent.
 
-The `quality` preset trades encoding time for detail. It copies mono or stereo AAC-LC without re-encoding. For other audio it encodes AAC at 48 kHz with a 192 kb/s target, preserving mono and downmixing multichannel audio to stereo. The JSON report identifies the audio mode as `copy`, `encode` or `silent`.
+The `quality` preset trades encoding time for detail. The Python helper copies mono or stereo AAC-LC without re-encoding. For other audio it encodes AAC at 48 kHz with a 192 kb/s target, preserving mono and downmixing multichannel audio to stereo. For direct FFmpeg use, follow the [audio instructions](.agents/skills/social-video-compressor/references/presets.md#quality) before running the recipe. The JSON report identifies the audio mode as `copy`, `encode` or `silent`.
 
 The older `--profile sample` remains available as an [extra recipe](.agents/skills/social-video-compressor/references/presets.md#sample).
 
@@ -116,7 +177,7 @@ The helper reads the same recipes used by the agent. It stages the output, check
 
 ## Development
 
-Run these offline checks from a full clone with Python 3.9+ and the FFmpeg tools on PATH.
+Run these offline checks from a full clone with Python 3.9+ and the FFmpeg tools on PATH. The generated tests use `lavfi` and the hash muxer.
 
 ```sh
 python3 -I -B tests/install.py
@@ -124,7 +185,7 @@ python3 -I -B tests/smoke.py
 python3 -I -B bench/measure.py
 ```
 
-The [standalone installation test](tests/install.py) copies the skill outside the repository, verifies the license, runs `check` and confirms that missing recipes cause a clear failure. The [CI workflow](.github/workflows/test.yml) targets Linux, macOS and Windows.
+The [standalone installation test](tests/install.py) copies the skill outside the repository, verifies the license, runs `check` and confirms that missing recipes cause a clear failure. The [CI workflow](.github/workflows/test.yml) tests Linux, macOS and Windows. On Linux it also checks both guides using a pinned [Skill Publisher 0.7.1](https://github.com/asv3nd3r/skill-publisher/releases/tag/v0.7.1). This development check adds no runtime dependency.
 
 The smoke suite generates short synthetic clips in a temporary directory. It covers all presets, AAC packet preservation, audio conversion and selection, rotation, silent input, Unicode paths, fast start, invalid input, HDR detection and overwrite protection. The suite and the `check` command use FFmpeg's `lavfi` test sources. No personal footage is required.
 
@@ -141,12 +202,13 @@ python3 -I tools/build_zip.py
 
 The first command verifies two in-memory builds. The second creates `social-video-compressor-skill.zip` in the current directory and prints its SHA-256. It refuses to overwrite an existing file. The archive contains exactly five files under `social-video-compressor/`, including one MIT notice. Keep the root and installed copies of `LICENSE` identical.
 
-The builder fixes paths, order, timestamps and permissions. Use the same Python and zlib versions for byte-for-byte comparisons. To prepare a separate release directory with reports and a manifest, run the following from a local Skill Publisher 0.3.0 installation, substituting the paths and intended version.
+The builder fixes paths, order, timestamps and permissions. Use the same Python and zlib versions for byte-for-byte comparisons. For a release, run these commands from a local Skill Publisher 0.7.1 folder. Replace the paths and use a new output directory.
 
 ```sh
-python3 -I scripts/publish.py prepare "/path/to/social-video-compressor-skill" --strict --repo asv3nd3r/social-video-compressor-skill --version 0.1.1 --out "/path/to/new-release"
+python3 -I scripts/publish.py audit "/path/to/social-video-compressor-skill" --strict --require-bilingual --repo asv3nd3r/social-video-compressor-skill
+python3 -I scripts/publish.py prepare "/path/to/social-video-compressor-skill" --strict --require-bilingual --repo asv3nd3r/social-video-compressor-skill --version 0.1.2 --out "/path/to/new-release"
 ```
 
-For a version already tagged in the checkout, add `--rebuild --tag v0.1.1` to verify that the install files match the tag. Review the checksum and release notes before publishing.
+For a rebuild of 0.1.2 after tagging, check out `v0.1.2` and append `--rebuild --tag v0.1.2` to the second command. For a new version, update the changelog and the version argument. Review the checksum, both guides and release notes. Use `audit --gate --require-bilingual` with the exact ZIP, manifest, reviewed evidence and required CI jobs before publication.
 
 [MIT license](LICENSE) · [Changelog](CHANGELOG.md) · [Benchmarks](BENCHMARKS.md)

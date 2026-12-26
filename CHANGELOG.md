@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 · 2026-12-26
+
+- Link English and Russian guides with matching installation, upgrade, usage and build instructions.
+- Add a read-only first request, ten prompts and four follow-up conversations per language.
+- Explain size limits, audio copying, visual checks and separate subtitles. Check the paired guides on Linux with Skill Publisher 0.7.1.
+- Keep all five installed files identical to 0.1.1, including the helper, presets and skill instructions.
+
 ## 0.1.1 · 2026-12-15
 
 - Include the MIT notice at the repository root and in the install folder. Declare the license in the skill header.
