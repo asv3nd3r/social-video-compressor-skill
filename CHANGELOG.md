@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4 · 2026-12-26
+
+- Use `ZIP_STORED` for the install archive. The ZIP is larger and has a new checksum. Installed files are identical to 0.1.3.
+- Compare ZIP SHA-256 across Ubuntu, macOS and Windows. Fail the comparison for missing, malformed or different hashes.
+- Pin the bilingual guide check to Skill Publisher 0.8.0.
+
 ## 0.1.3 · 2026-12-26
 
 - Show how to compare the SHA-256 of copied AAC audio in both guides and explain which MP4 data the check excludes.
