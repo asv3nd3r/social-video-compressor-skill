@@ -55,7 +55,7 @@ For example, Codex should find `.agents/skills/social-video-compressor/SKILL.md`
 
 `~` means your home folder. On Windows, open `%USERPROFILE%` in File Explorer. Use `py -3` instead of `python3` if needed.
 
-**Upgrading** · The five installed files in 0.1.2 are identical to 0.1.1. If you already have 0.1.1, you can use the new guides immediately. Preserve any local edits outside the skills directory. For a CLI installation, rerun the install command with the same scope. For a manual install, move the old folder elsewhere and replace it with the whole new folder, including `LICENSE` and `references/presets.md`. With Python available, open the installed folder and run `python3 scripts/compress.py check`. The check uses a generated clip and leaves no media behind.
+**Upgrading** · The five installed files in 0.1.3 match 0.1.1 and 0.1.2. If either release is installed, you can use the new guides immediately. Preserve any local edits outside the skills directory. For a CLI installation, rerun the install command with the same scope. For a manual install, move the old folder elsewhere and replace it with the whole new folder, including `LICENSE` and `references/presets.md`. With Python available, open the installed folder and run `python3 scripts/compress.py check`. The check uses a generated clip and leaves no media behind.
 
 The table lists documented paths and invocation syntax. The automated tests exercise FFmpeg and the helper independently of each agent interface.
 
@@ -175,6 +175,17 @@ python3 .agents/skills/social-video-compressor/scripts/compress.py encode "input
 
 The helper reads the same recipes used by the agent. It stages the output, checks the selected streams and reports sizes, percentage saved and warnings as JSON. It refuses to overwrite existing files. Successful encoding does not measure subjective quality. Review fine text and motion at matching timestamps.
 
+### Verify copied AAC audio
+
+For a `quality` export with mono or stereo AAC-LC, `audio_mode` set to `copy` reports the selected mode. To confirm that the first audio track kept the same encoded data, run both commands on the local files from the example above.
+
+```sh
+ffmpeg -nostdin -v error -xerror -protocol_whitelist file -i "input.mp4" -map 0:a:0 -c:a copy -f hash -hash sha256 -
+ffmpeg -nostdin -v error -xerror -protocol_whitelist file -i "output.mp4" -map 0:a:0 -c:a copy -f hash -hash sha256 -
+```
+
+Both commands must finish without errors and print the same `SHA256=` value. This compares the AAC payload, excluding timestamps and MP4 metadata. If either command fails, the comparison is inconclusive. Re-encoding (`encode`) can change the hash. Skip this check for silent clips.
+
 ## Development
 
 Run these offline checks from a full clone with Python 3.9+ and the FFmpeg tools on PATH. The generated tests use `lavfi` and the hash muxer.
@@ -185,7 +196,7 @@ python3 -I -B tests/smoke.py
 python3 -I -B bench/measure.py
 ```
 
-The [standalone installation test](tests/install.py) copies the skill outside the repository, verifies the license, runs `check` and confirms that missing recipes cause a clear failure. The [CI workflow](.github/workflows/test.yml) tests Linux, macOS and Windows. On Linux it also checks both guides using a pinned [Skill Publisher 0.7.1](https://github.com/asv3nd3r/skill-publisher/releases/tag/v0.7.1). This development check adds no runtime dependency.
+The [standalone installation test](tests/install.py) copies the skill outside the repository, verifies the license, runs `check` and confirms that missing recipes cause a clear failure. The [CI workflow](.github/workflows/test.yml) tests Linux, macOS and Windows. On Linux it also checks both guides using a pinned [Skill Publisher 0.7.2](https://github.com/asv3nd3r/skill-publisher/releases/tag/v0.7.2). This development check adds no runtime dependency.
 
 The smoke suite generates short synthetic clips in a temporary directory. It covers all presets, AAC packet preservation, audio conversion and selection, rotation, silent input, Unicode paths, fast start, invalid input, HDR detection and overwrite protection. The suite and the `check` command use FFmpeg's `lavfi` test sources. No personal footage is required.
 
@@ -202,13 +213,13 @@ python3 -I tools/build_zip.py
 
 The first command verifies two in-memory builds. The second creates `social-video-compressor-skill.zip` in the current directory and prints its SHA-256. It refuses to overwrite an existing file. The archive contains exactly five files under `social-video-compressor/`, including one MIT notice. Keep the root and installed copies of `LICENSE` identical.
 
-The builder fixes paths, order, timestamps and permissions. Use the same Python and zlib versions for byte-for-byte comparisons. For a release, run these commands from the installed Skill Publisher 0.7.1 folder containing `scripts/publish.py`. In a clone of the Skill Publisher repository, first change to `.agents/skills/skill-publisher/`. Replace the paths and use a new output directory.
+The builder fixes paths, order, timestamps and permissions. Use the same Python and zlib versions for byte-for-byte comparisons. For a release, run these commands from the installed Skill Publisher 0.7.2 folder containing `scripts/publish.py`. In a clone of the Skill Publisher repository, first change to `.agents/skills/skill-publisher/`. Replace the paths and use a new output directory.
 
 ```sh
 python3 -I scripts/publish.py audit "/path/to/social-video-compressor-skill" --strict --require-bilingual --repo asv3nd3r/social-video-compressor-skill
-python3 -I scripts/publish.py prepare "/path/to/social-video-compressor-skill" --strict --require-bilingual --repo asv3nd3r/social-video-compressor-skill --version 0.1.2 --out "/path/to/new-release"
+python3 -I scripts/publish.py prepare "/path/to/social-video-compressor-skill" --strict --require-bilingual --repo asv3nd3r/social-video-compressor-skill --version 0.1.3 --out "/path/to/new-release"
 ```
 
-For a rebuild of 0.1.2 after tagging, check out `v0.1.2` and append `--rebuild --tag v0.1.2` to the second command. For a new version, update the changelog and the version argument. Review the checksum, both guides and release notes. Use `audit --gate --require-bilingual` with the exact ZIP, manifest, reviewed evidence and required CI jobs before publication.
+For a rebuild of 0.1.3 after tagging, check out `v0.1.3` and append `--rebuild --tag v0.1.3` to the second command. For a new version, update the changelog and the version argument. Review the checksum, both guides and release notes. Use `audit --gate --require-bilingual` with the exact ZIP, manifest, reviewed evidence and required CI jobs before publication.
 
 [MIT license](LICENSE) · [Changelog](CHANGELOG.md) · [Benchmarks](BENCHMARKS.md)

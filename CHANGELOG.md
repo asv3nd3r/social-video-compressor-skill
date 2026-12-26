@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 · 2026-12-26
+
+- Show how to compare the SHA-256 of copied AAC audio in both guides and explain which MP4 data the check excludes.
+- Pin the Linux README audit to Skill Publisher 0.7.2 and verify the checked-out commit.
+- Keep the installed files and ZIP identical to 0.1.2.
+
 ## 0.1.2 · 2026-12-26
 
 - Link English and Russian guides with matching installation, upgrade, usage and build instructions.
